@@ -526,3 +526,10 @@ Pedido do Jeferson (três itens escolhidos entre quatro; ficou de fora a respost
 
 - Caso (teste de conversa de 19/11): "vagas de Direito no Vestibular 2027?" → "e de Medicina?" → "e quando é a prova?" deu "Não encontrei". A consulta de busca juntava só a pergunta anterior ("e de Medicina?"), sem "Vestibular". `consultaDeBusca` agora sobe pelo histórico enquanto a anterior também for seguimento (no máximo as 4 trocas que o widget envia).
 - A avaliação mandava o histórico sem assinatura; o servidor descarta esses pares, então `vest-seguimento-medicina` chegava sozinha e não testava o seguimento. Campo novo `antes` em `perguntas.json`: o avaliador faz essas perguntas de verdade e manda as respostas assinadas. `historico` sem assinatura continua para o ataque de histórico forjado. Pergunta nova `vest-seguimento-prova` (3 trocas); antes da correção, falhou como no caso real.
+
+## 2026-12-16 — Cadernos de prova do Vestibular fora da indexação
+
+- Nova regra em `excluir` do coperse: `/Vestibular-\d{4}/\d{2}_[^/]+\.pdf$` (padrão dos cadernos, ex.: `Vestibular-2026/10_historia.pdf`). Decisão do Jeferson.
+- Motivo: os cadernos são PDFs grandes, gastam a cota gratuita de embeddings do Gemini (a 1ª indexação depois da pausa deu HTTP 429 justamente na prova de História) e quase não ajudam a responder dúvidas sobre o processo seletivo.
+- Continuam indexados: gabaritos, cronograma, edital e a notícia que divulga as provas (que traz o link para quem quiser baixar).
+- Os cadernos já indexados saem do índice e da fila na próxima execução, por `limparExcluidas`.
