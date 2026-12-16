@@ -226,6 +226,14 @@ describe('urlExcluida', () => {
     expect(urlExcluida('https://coperse.furg.br/images/2026/Vestibular-2026/Cronograma_retificado.pdf', coperse)).toBe(false);
     expect(urlExcluida('https://coperse.furg.br/images/Editais/2025/x.pdf', coperse)).toBe(false);
   });
+  it('exclui os cadernos de prova do Vestibular e mantém gabarito, cronograma e edital (config real)', () => {
+    const real = carregarSites(JSON.parse(readFileSync(new URL('../../config/sites.json', import.meta.url), 'utf8'))).find((s) => s.id === 'coperse')!;
+    expect(urlExcluida('https://coperse.furg.br/images/2026/Vestibular-2026/10_historia.pdf', real)).toBe(true);
+    expect(urlExcluida('https://coperse.furg.br/images//2026/Vestibular-2026/02_espanhol.pdf', real)).toBe(true);
+    expect(urlExcluida('https://coperse.furg.br/images/2026/Vestibular-2026/23-11-26-gabarito-oficial-vestibular-furg.pdf', real)).toBe(false);
+    expect(urlExcluida('https://coperse.furg.br/images/2026/Vestibular-2026/Cronograma_retificado.pdf', real)).toBe(false);
+    expect(urlExcluida('https://coperse.furg.br/images//2026/Vestibular-2026/EDITAL_PROGRAD_18_2026_VESTIBULAR.pdf', real)).toBe(false);
+  });
   it('com incluir, só passa o que casa com a lista fechada (portal furg.br)', () => {
     const furg = carregarSites(JSON.parse(readFileSync(new URL('../../config/sites.json', import.meta.url), 'utf8'))).find((s) => s.id === 'furg')!;
     expect(urlExcluida('https://www.furg.br/graduacao/medicina', furg)).toBe(false);
