@@ -533,3 +533,6 @@ Pedido do Jeferson (três itens escolhidos entre quatro; ficou de fora a respost
 - Motivo: os cadernos são PDFs grandes, gastam a cota gratuita de embeddings do Gemini (a 1ª indexação depois da pausa deu HTTP 429 justamente na prova de História) e quase não ajudam a responder dúvidas sobre o processo seletivo.
 - Continuam indexados: gabaritos, cronograma, edital e a notícia que divulga as provas (que traz o link para quem quiser baixar).
 - Os cadernos já indexados saem do índice e da fila na próxima execução, por `limparExcluidas`.
+
+## 2026-12-16 — Falhas passageiras não ficam presas no relatório (#99)
+As ~70 páginas listadas como "com erro" nas rodadas de 16/12 abriam normalmente (testadas daqui e lidas pelo próprio indexador: `data_vista` do dia, contagem `erro: 0` na rodada). O `urls_com_erro` vem da tabela `paginas` (`erro IS NOT NULL`), e a revisita com conteúdo igual só atualizava `data_vista`, sem limpar `erro` e `falhas`: uma falha passageira (a 1ª rodada após a pausa) ficava no relatório para sempre. Agora a revisita igual zera `falhas` e limpa `erro`, como já fazia a revisita com conteúdo novo. Não há bloqueio do GitHub pela FURG. Erro real restante: `coperse.furg.br/?view=article&id=10:formas-de-ingresso&catid=255` responde HTTP 500 também daqui.

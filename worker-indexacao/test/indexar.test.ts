@@ -279,6 +279,14 @@ describe('registrarErro e removerPagina', () => {
     expect(f.trechos()).toHaveLength(trechos);
   });
 
+  it('revisita igual depois de uma falha passageira limpa o erro antigo e zera as falhas', async () => {
+    const { f, deps } = montar();
+    await indexarDocumento(doc, deps);
+    await registrarErro(e, 'fetch failed', deps);
+    expect(await indexarDocumento(doc, { ...deps, agora: () => '2026-12-16T00:00:00Z' })).toBe('igual');
+    expect(f.paginas.get(doc.url)).toMatchObject({ status: 'ok', falhas: 0, erro: null, data_vista: '2026-12-16T00:00:00Z' });
+  });
+
   it('registrarErro em URL nova ou não ok vira erro', async () => {
     const { f, deps } = montar();
     await registrarErro(e, 'HTTP 500', deps);

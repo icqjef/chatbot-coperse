@@ -35,6 +35,7 @@ export function criarCfFalso(inj: { insertTrechoN?: number; upsertErro?: boolean
       if (/^UPDATE paginas SET data_vista/i.test(s)) {
         const p = paginas.get(params[1] as string)!;
         p.data_vista = params[0];
+        if (/falhas = 0/i.test(s)) { p.falhas = 0; p.erro = null; }
         return [];
       }
       if (/^UPDATE paginas SET hash/i.test(s)) {

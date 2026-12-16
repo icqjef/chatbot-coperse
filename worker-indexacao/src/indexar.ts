@@ -107,7 +107,8 @@ export async function indexarDocumento(doc: Documento, deps: DepsIndexacao): Pro
     const hash = sha256(JSON.stringify(partes));
     const anterior = (await cf.d1('SELECT hash, status FROM paginas WHERE url = ?', [url]))[0];
     if (anterior && anterior.hash === hash && anterior.status === 'ok') {
-      await cf.d1('UPDATE paginas SET data_vista = ? WHERE url = ?', [agora, url]);
+      // Leu de novo sem erro: uma falha passageira anterior deixa de valer (senão fica no relatório para sempre).
+      await cf.d1('UPDATE paginas SET data_vista = ?, falhas = 0, erro = NULL WHERE url = ?', [agora, url]);
       // PDF indexado antes do número de página: o texto é o mesmo, então só a página é gravada (sem embedding).
       if (doc.tipo === 'pdf' && doc.inicioPaginas?.length) {
         const semPagina = Number((await cf.d1('SELECT COUNT(*) AS n FROM trechos WHERE url = ? AND pagina IS NULL', [url]))[0]?.n ?? 0);
